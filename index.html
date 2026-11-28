@@ -4,10 +4,51 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <title>F-Type</title>
+    <meta name="description" content="F-Type: a fast, keyboard-only typing game." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffb454' d='M32 6 58 54H6z'/%3E%3C/svg%3E" />
+    <title>F-Type — typing game</title>
   </head>
   <body>
-    <main id="app" aria-label="F-Type typing game"></main>
+    <main id="app" aria-label="F-Type typing game">
+      <canvas
+        id="game-canvas"
+        tabindex="-1"
+        role="img"
+        aria-label="Game field with drifting word asteroids"
+      ></canvas>
+
+      <header class="hud">
+        <div class="hud__brand">F-TYPE</div>
+        <dl class="hud__stats" aria-label="Live game statistics">
+          <div class="hud__stat"><dt>score</dt><dd data-field="score">0</dd></div>
+          <div class="hud__stat"><dt>combo</dt><dd data-field="combo">×0</dd></div>
+          <div class="hud__stat"><dt>wpm</dt><dd data-field="wpm">0</dd></div>
+          <div class="hud__stat hud__stat--accuracy"><dt>accuracy</dt><dd data-field="accuracy">100%</dd></div>
+          <div class="hud__stat hud__stat--best"><dt>best</dt><dd data-field="best">0</dd></div>
+        </dl>
+        <button id="mute-button" class="btn btn--secondary" type="button" aria-pressed="false">sound on</button>
+      </header>
+
+      <p class="hints">
+        type to fire <span aria-hidden="true">·</span> enter start / restart
+        <span aria-hidden="true">·</span> p or esc pause <span aria-hidden="true">·</span> m sound
+      </p>
+
+      <section id="overlay" class="overlay" aria-labelledby="overlay-title">
+        <div class="overlay__panel">
+          <h1 id="overlay-title" class="overlay__title">F-TYPE</h1>
+          <p id="overlay-copy" class="overlay__copy"></p>
+          <dl id="overlay-stats" class="overlay__stats" hidden>
+            <div><dt>score</dt><dd data-final="score">0</dd></div>
+            <div><dt>wpm</dt><dd data-final="wpm">0</dd></div>
+            <div><dt>accuracy</dt><dd data-final="accuracy">100%</dd></div>
+            <div class="overlay__best"><dt>best</dt><dd data-final="best">0</dd></div>
+          </dl>
+          <button id="overlay-action" class="btn" type="button">Start game</button>
+          <p id="overlay-keys" class="overlay__keys"></p>
+        </div>
+      </section>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

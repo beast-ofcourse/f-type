@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Lock resolution picks the lowest (most urgent) active asteroid among words starting with the pressed letter
 - [ ] A locked target is sticky until its word is completed; only its next expected letter is accepted

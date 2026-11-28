@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] A Vite + TypeScript project exists with strict type checking enabled and no `any` escapes
 - [ ] `npm run typecheck`, `npm test`, and `npm run build` all pass from a clean install

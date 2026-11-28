@@ -3,3 +3,4 @@ dist/
 .taste-skill/
 shots/
 *.local
+.playwright-mcp/

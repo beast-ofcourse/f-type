@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] A committed word pool contains deduplicated, lowercase, alphabetic words of length three to eight drawn from a frequency-ordered common-English source
 - [ ] A single refresh command regenerates the pool from that source; ordinary builds never make network requests

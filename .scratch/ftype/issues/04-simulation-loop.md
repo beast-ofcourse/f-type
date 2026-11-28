@@ -4,7 +4,7 @@
 
 **Blocked by:** 02, 03
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] A fixed-timestep accumulator drives updates independently of render frame rate
 - [ ] Asteroids spawn at the top from the current length band, drift downward with slight wobble and rotation, and respect the concurrency cap

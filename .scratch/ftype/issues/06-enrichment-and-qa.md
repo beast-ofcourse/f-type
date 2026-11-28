@@ -4,7 +4,7 @@
 
 **Blocked by:** 05
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] At startup a small number of parallel, keyless, CORS-enabled requests request words with length filters, each bounded by an abort timeout
 - [ ] Responses are validated through the same seam and merged; all failures are ignored silently and never delay the start

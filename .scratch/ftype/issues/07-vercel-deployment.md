@@ -4,7 +4,7 @@
 
 **Blocked by:** 06
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] A Vercel project is created with the Vite preset, build command, and static output directory
 - [ ] A production deployment succeeds and serves the game

@@ -4,7 +4,7 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] Canvas renders the simulation clearly: readable word labels, coloured typed prefix, locked-target marker, ship, bullets and particle bursts
 - [ ] HUD shows live score, combo, WPM and accuracy; game-over shows final stats and the persisted best score

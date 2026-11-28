@@ -192,3 +192,32 @@ export function wordsInBand(
 ): readonly string[] {
   return pool.filter((word) => word.length >= minLength && word.length <= maxLength);
 }
+
+export function enrichWordPool(
+  pool: readonly string[],
+  payloads: readonly unknown[],
+  minLength = 3,
+  maxLength = 8,
+): readonly string[] {
+  const candidates: string[] = [];
+  for (const payload of payloads) {
+    if (
+      typeof payload !== "object" ||
+      payload === null ||
+      !("ok" in payload) ||
+      !("word" in payload)
+    ) {
+      continue;
+    }
+    if (payload.ok === true && typeof payload.word === "string") candidates.push(payload.word);
+  }
+
+  const seen = new Set(pool);
+  const merged = [...pool];
+  for (const word of prepareWordPool(candidates, minLength, maxLength)) {
+    if (seen.has(word)) continue;
+    seen.add(word);
+    merged.push(word);
+  }
+  return merged;
+}

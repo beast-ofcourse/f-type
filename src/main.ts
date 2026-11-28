@@ -11,6 +11,7 @@ import {
 } from "./core/simulation";
 import type { GameEvent } from "./core/simulation";
 import { wordPool } from "./core/wordPool";
+import { enrichPool } from "./enrichment";
 import { readBestScore, writeBestScore } from "./ui/bestScore";
 import type { ScoreStore } from "./ui/bestScore";
 import { GameAudio } from "./ui/audio";
@@ -61,6 +62,9 @@ const storage: ScoreStore | null = (() => {
 
 let best = readBestScore(storage);
 let state = createGame({ seed: Date.now() >>> 0, words: wordPool });
+void enrichPool(wordPool).then((enriched) => {
+  state = { ...state, words: enriched };
+});
 let muted = false;
 let errorFlash = 0;
 let shake = 0;

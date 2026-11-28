@@ -3,6 +3,7 @@ import {
   applyKey,
   deriveDifficulty,
   deriveStats,
+  enrichWordPool,
   initialTypingState,
   isValidWord,
   normalizeWord,
@@ -246,5 +247,52 @@ describe("word preparation", () => {
       "apple",
       "planet",
     ]);
+  });
+});
+
+describe("enrichment merge", () => {
+  it("validates and merges successful API payloads into the pool", () => {
+    const merged = enrichWordPool(["cat", "dog"], [
+      { ok: true, word: "Apple" },
+      { ok: true, word: "BIRD" },
+    ]);
+
+    expect(merged).toEqual(["cat", "dog", "apple", "bird"]);
+  });
+
+  it("ignores failed, malformed, out-of-band and duplicate responses", () => {
+    const base = ["cat"];
+
+    const merged = enrichWordPool(base, [
+      { ok: false, word: "evil" },
+      { ok: true },
+      { ok: true, word: 42 },
+      { ok: true, word: "can't" },
+      { ok: true, word: "at" },
+      { ok: true, word: "beautiful" },
+      { ok: true, word: "CAT" },
+      { word: "zebra" },
+      null,
+      "not an object",
+    ]);
+
+    expect(merged).toEqual(["cat"]);
+    expect(base).toEqual(["cat"]);
+  });
+
+  it("honours a custom length band and can be used with wordsInBand", () => {
+    const merged = enrichWordPool(
+      ["cat"],
+      [
+        { ok: true, word: "bird" },
+        { ok: true, word: "tiger" },
+        { ok: true, word: "elephant" },
+      ],
+      4,
+      5,
+    );
+
+    expect(merged).toEqual(["cat", "bird", "tiger"]);
+    expect(wordsInBand(merged, 4, 5)).toEqual(["bird", "tiger"]);
   });
 });

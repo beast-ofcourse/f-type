@@ -23,15 +23,8 @@
 }
 
 :root {
-  --ground: #070b10;
-  --field: #0a1219;
   --panel: #0c151c;
   --line: #203643;
-  --ink: #eaf2f6;
-  --muted: #8ba2b1;
-  --amber: #ffb454;
-  --cyan: #4ad7e8;
-  --coral: #ff7a66;
   --display: "F-Type Display", sans-serif;
   --mono: "F-Type Mono", monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -77,6 +70,7 @@ body {
 .hud {
   position: absolute;
   inset: 0 0 auto;
+  min-height: var(--field-top-inset);
   display: flex;
   align-items: flex-start;
   gap: clamp(16px, 3vw, 40px);
@@ -164,7 +158,7 @@ body {
 
 .hints {
   position: absolute;
-  inset: auto 0 20px;
+  inset: auto 0 var(--field-bottom-inset);
   margin: 0;
   color: var(--muted);
   font-size: 12px;
@@ -261,6 +255,7 @@ body {
 @media (max-width: 720px) {
   .hud {
     flex-wrap: wrap;
+    min-height: var(--field-top-inset-narrow);
     padding: 16px;
   }
 

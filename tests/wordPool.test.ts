@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { deriveDifficulty, isValidWord } from "../src/core/rules";
-import { wordPool, wordsFromPool } from "../src/core/wordPool";
+import { deriveDifficulty, isValidWord, wordsInBand } from "../src/core/rules";
+import { wordPool } from "../src/core/wordPool";
 
 describe("committed word pool", () => {
   it("exposes validated, unique words from the committed asset", () => {
@@ -14,7 +14,7 @@ describe("committed word pool", () => {
   });
 
   it("selects words inside a requested length band", () => {
-    const selected = wordsFromPool(4, 6);
+    const selected = wordsInBand(wordPool, 4, 6);
 
     expect(selected.length).toBeGreaterThan(1000);
     for (const word of selected) {
@@ -29,7 +29,7 @@ describe("committed word pool", () => {
   it("populates every difficulty band with thousands of words", () => {
     for (const elapsedSeconds of [0, 30, 60, 90, 120]) {
       const { minLength, maxLength } = deriveDifficulty(elapsedSeconds);
-      expect(wordsFromPool(minLength, maxLength).length).toBeGreaterThan(1000);
+      expect(wordsInBand(wordPool, minLength, maxLength).length).toBeGreaterThan(1000);
     }
   });
 });

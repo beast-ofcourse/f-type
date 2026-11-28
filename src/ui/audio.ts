@@ -4,7 +4,7 @@ export class GameAudio {
   private muted = false;
 
   unlock(): void {
-    const context = this.ensure();
+    const context = this.optionalContext();
     if (context !== null && context.state === "suspended") {
       void context.resume();
     }
@@ -18,7 +18,7 @@ export class GameAudio {
     this.tone("triangle", 660 + step * 55, 480 + step * 35, 0.075, 0.05);
   }
 
-  destroy(): void {
+  playDestroy(): void {
     this.tone("sawtooth", 440, 90, 0.26, 0.055);
     this.burst(0.18, 0.05);
   }
@@ -32,7 +32,8 @@ export class GameAudio {
     this.burst(0.3, 0.04);
   }
 
-  private ensure(): AudioContext | null {
+  // Audio is optional: an unavailable WebAudio context degrades every effect to a silent no-op so play never breaks.
+  private optionalContext(): AudioContext | null {
     if (this.context !== null) return this.context;
     try {
       const context = new AudioContext();
@@ -51,7 +52,7 @@ export class GameAudio {
 
   private tone(type: OscillatorType, from: number, to: number, duration: number, volume: number): void {
     if (this.muted) return;
-    const context = this.ensure();
+    const context = this.optionalContext();
     if (context === null) return;
 
     const now = context.currentTime;
@@ -71,7 +72,7 @@ export class GameAudio {
 
   private burst(duration: number, volume: number): void {
     if (this.muted) return;
-    const context = this.ensure();
+    const context = this.optionalContext();
     if (context === null || this.noise === null) return;
 
     const now = context.currentTime;

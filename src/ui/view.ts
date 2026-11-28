@@ -1,5 +1,15 @@
-import type { Stats } from "../core/rules";
+import { comboMultiplier, type Stats } from "../core/rules";
 import type { Phase } from "../core/simulation";
+
+export interface ScoreSnapshot {
+  readonly stats: Stats;
+  readonly score: number;
+  readonly best: number;
+}
+
+export interface HudInput extends ScoreSnapshot {
+  readonly combo: number;
+}
 
 export interface HudView {
   readonly score: string;
@@ -30,22 +40,27 @@ function percent(value: number): string {
   return `${Math.round(value * 100)}%`;
 }
 
-export function hudView(stats: Stats, combo: number, score: number, best: number): HudView {
+function multiplier(combo: number): string {
+  const value = comboMultiplier(combo);
+  return Number.isInteger(value) ? String(value) : value.toFixed(1);
+}
+
+export function hudView(input: HudInput): HudView {
   return {
-    score: number(score),
-    combo: `×${combo}`,
-    wpm: number(stats.wpm),
-    accuracy: percent(stats.accuracy),
-    best: number(best),
+    score: number(input.score),
+    combo: `×${multiplier(input.combo)}`,
+    wpm: number(input.stats.wpm),
+    accuracy: percent(input.stats.accuracy),
+    best: number(input.best),
   };
 }
 
-export function overlayView(phase: Phase, stats: Stats, score: number, best: number): OverlayView {
+export function overlayView(phase: Phase, input: ScoreSnapshot): OverlayView {
   const common = {
-    score: number(score),
-    wpm: number(stats.wpm),
-    accuracy: percent(stats.accuracy),
-    best: number(best),
+    score: number(input.score),
+    wpm: number(input.stats.wpm),
+    accuracy: percent(input.stats.accuracy),
+    best: number(input.best),
   };
 
   if (phase === "ready") {
@@ -55,7 +70,7 @@ export function overlayView(phase: Phase, stats: Stats, score: number, best: num
       title: "F-TYPE",
       copy: "Words drift toward the line. Type the first letter to lock the lowest target, then finish the word to destroy it. Every correct key fires a shot. One hit ends the run.",
       action: "Start game",
-      keys: "Press enter to start · p or esc to pause · m to mute",
+      keys: "Press enter to start · P or esc to pause · M to mute",
       showStats: false,
     };
   }
@@ -67,7 +82,7 @@ export function overlayView(phase: Phase, stats: Stats, score: number, best: num
       title: "Paused",
       copy: "Nothing moves until you return. Your lock and your run are exactly where you left them.",
       action: "Resume game",
-      keys: "Press p or esc to resume",
+      keys: "Press P or esc to resume",
       showStats: false,
     };
   }

@@ -3,6 +3,7 @@ import {
   deriveDifficulty,
   deriveStats,
   initialTypingState,
+  lowestAsteroid,
   wordsInBand,
   type Difficulty,
   type Stats,
@@ -152,7 +153,10 @@ function spawnAsteroid(state: GameState, difficulty: Difficulty): GameState {
   const xRoll = nextRandom(state.rngState);
   const phaseRoll = nextRandom(xRoll.rngState);
   const wordRoll = nextRandom(phaseRoll.rngState);
-  const word = candidates[Math.floor(wordRoll.value * candidates.length)]!;
+  const word = candidates[Math.floor(wordRoll.value * candidates.length)];
+  if (word === undefined) {
+    return state;
+  }
   const margin = SPAWN_MARGIN + word.length * 6;
   const baseX = margin + xRoll.value * (FIELD.width - margin * 2);
 
@@ -241,16 +245,6 @@ function burstParticles(state: GameState, x: number, y: number): GameState {
   return next;
 }
 
-function findCollision(asteroids: readonly GameAsteroid[]): GameAsteroid | undefined {
-  let hit: GameAsteroid | undefined;
-  for (const asteroid of asteroids) {
-    if (asteroid.y >= FIELD.collisionY && (hit === undefined || asteroid.y > hit.y)) {
-      hit = asteroid;
-    }
-  }
-  return hit;
-}
-
 export function stepGame(state: GameState, dt: number): StepResult {
   if (state.phase !== "playing" || dt <= 0) {
     return { state, events: [] };
@@ -279,8 +273,8 @@ export function stepGame(state: GameState, dt: number): StepResult {
     particles: moveParticles(next.particles, dt),
   };
 
-  const hit = findCollision(next.asteroids);
-  if (hit !== undefined) {
+  const hit = lowestAsteroid(next.asteroids.filter((asteroid) => asteroid.y >= FIELD.collisionY));
+  if (hit !== null) {
     return {
       state: { ...next, phase: "gameover" },
       events: [{ type: "collision", asteroidId: hit.id, word: hit.word }],
@@ -327,11 +321,17 @@ export function typeKey(state: GameState, key: string): StepResult {
 
   const destroyed = result.destroyed;
   if (destroyed !== null) {
-    const asteroid = state.asteroids.find((candidate) => candidate.id === destroyed.asteroidId)!;
-    const x = asteroid.x;
-    const y = asteroid.y;
-    next = burstParticles({ ...next, asteroids: next.asteroids.filter((a) => a.id !== destroyed.asteroidId) }, x, y);
-    events.push({ type: "destroyed", asteroidId: destroyed.asteroidId, word: destroyed.word, x, y });
+    const asteroid = state.asteroids.find((candidate) => candidate.id === destroyed.asteroidId);
+    if (asteroid !== undefined) {
+      const x = asteroid.x;
+      const y = asteroid.y;
+      next = burstParticles(
+        { ...next, asteroids: next.asteroids.filter((a) => a.id !== destroyed.asteroidId) },
+        x,
+        y,
+      );
+      events.push({ type: "destroyed", asteroidId: destroyed.asteroidId, word: destroyed.word, x, y });
+    }
   }
 
   const typo = result.typo;

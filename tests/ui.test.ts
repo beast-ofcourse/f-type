@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createGame, startGame, stepGame, typeKey } from "../src/core/simulation";
 import { commandFor, shouldSuppressDefault } from "../src/ui/keys";
 import { hudView, overlayView } from "../src/ui/view";
 import { readBestScore, writeBestScore, type ScoreStore } from "../src/ui/bestScore";
@@ -24,9 +25,10 @@ describe("keyboard commands", () => {
     expect(commandFor("Enter", "playing")).toBe("ignore");
   });
 
-  it("toggles pause with p or escape only while playing or paused", () => {
-    expect(commandFor("p", "playing")).toBe("togglePause");
+  it("toggles pause with uppercase P or escape only while playing or paused", () => {
+    expect(commandFor("P", "playing")).toBe("togglePause");
     expect(commandFor("P", "paused")).toBe("togglePause");
+    expect(commandFor("p", "paused")).toBe("togglePause");
     expect(commandFor("Escape", "playing")).toBe("togglePause");
     expect(commandFor("Escape", "paused")).toBe("togglePause");
     expect(commandFor("p", "ready")).toBe("ignore");
@@ -34,13 +36,37 @@ describe("keyboard commands", () => {
   });
 
   it("mutes from any phase and only types lowercase while playing", () => {
-    expect(commandFor("m", "playing")).toBe("toggleMute");
+    expect(commandFor("M", "playing")).toBe("toggleMute");
+    expect(commandFor("m", "paused")).toBe("toggleMute");
     expect(commandFor("M", "gameover")).toBe("toggleMute");
     expect(commandFor("a", "playing")).toBe("type");
     expect(commandFor("z", "playing")).toBe("type");
     expect(commandFor("A", "playing")).toBe("ignore");
     expect(commandFor("1", "playing")).toBe("ignore");
     expect(commandFor("a", "paused")).toBe("ignore");
+  });
+
+  it("types lowercase p and m as letters instead of commands during play", () => {
+    expect(commandFor("p", "playing")).toBe("type");
+    expect(commandFor("m", "playing")).toBe("type");
+    expect(commandFor("P", "playing")).toBe("togglePause");
+    expect(commandFor("M", "playing")).toBe("toggleMute");
+  });
+
+  it("completes a word containing both p and m", () => {
+    let game = stepGame(startGame(createGame({ seed: 1, words: ["pump"] })), 1 / 60).state;
+    let destroyed = false;
+
+    for (const key of "pump") {
+      expect(commandFor(key, "playing")).toBe("type");
+      const result = typeKey(game, key);
+      game = result.state;
+      if (result.events.some((event) => event.type === "destroyed")) destroyed = true;
+    }
+
+    expect(destroyed).toBe(true);
+    expect(game.asteroids).toEqual([]);
+    expect(game.typing.score).toBe(90);
   });
 
   it("suppresses browser defaults for space and backspace during play", () => {
@@ -54,18 +80,30 @@ describe("keyboard commands", () => {
 
 describe("display view models", () => {
   it("formats live stats with rounded values", () => {
-    expect(hudView(stats, 4, 12345, 9000)).toEqual({
+    expect(hudView({ stats, combo: 4, score: 12345, best: 9000 })).toEqual({
       score: "12,345",
-      combo: "×4",
+      combo: "×3",
       wpm: "62",
       accuracy: "99%",
       best: "9,000",
     });
   });
 
+  it("shows the real combo multiplier rather than the streak count", () => {
+    const view = (combo: number): string =>
+      hudView({ stats, combo, score: 0, best: 0 }).combo;
+
+    expect(view(0)).toBe("×1");
+    expect(view(1)).toBe("×1.5");
+    expect(view(2)).toBe("×2");
+  });
+
   it("shows a full-precision best score in the game-over panel", () => {
-    expect(hudView({ wpm: 0, accuracy: 1 }, 0, 0, 120)).toMatchObject({ wpm: "0", accuracy: "100%" });
-    const over = overlayView("gameover", stats, 12345, 20000);
+    expect(hudView({ stats: { wpm: 0, accuracy: 1 }, combo: 0, score: 0, best: 120 })).toMatchObject({
+      wpm: "0",
+      accuracy: "100%",
+    });
+    const over = overlayView("gameover", { stats, score: 12345, best: 20000 });
     expect(over).toMatchObject({
       hidden: false,
       title: "Run over",
@@ -79,14 +117,17 @@ describe("display view models", () => {
   });
 
   it("shows instructions on the menu and no stats while playing", () => {
-    expect(overlayView("ready", stats, 0, 300)).toMatchObject({
+    expect(overlayView("ready", { stats, score: 0, best: 300 })).toMatchObject({
       hidden: false,
       title: "F-TYPE",
       action: "Start game",
       showStats: false,
     });
-    expect(overlayView("playing", stats, 0, 300)).toMatchObject({ hidden: true, showStats: false });
-    expect(overlayView("paused", stats, 0, 300)).toMatchObject({
+    expect(overlayView("playing", { stats, score: 0, best: 300 })).toMatchObject({
+      hidden: true,
+      showStats: false,
+    });
+    expect(overlayView("paused", { stats, score: 0, best: 300 })).toMatchObject({
       hidden: false,
       title: "Paused",
       action: "Resume game",

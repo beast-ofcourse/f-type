@@ -1,4 +1,5 @@
 import { FIELD, type GameState } from "../core/simulation";
+import { layout, palette, withAlpha } from "./theme";
 
 export interface FrameOptions {
   readonly reducedMotion: boolean;
@@ -25,16 +26,6 @@ export interface LabelRun {
   readonly text: string;
   readonly typed: boolean;
 }
-
-const COLORS = {
-  ground: "#070b10",
-  field: "#0a1219",
-  ink: "#eaf2f6",
-  muted: "#8ba2b1",
-  amber: "#ffb454",
-  cyan: "#4ad7e8",
-  coral: "#ff7a66",
-} as const;
 
 const MONO = '"F-Type Mono", monospace';
 const LABEL_FONT = `600 17px ${MONO}`;
@@ -81,10 +72,10 @@ const stars: readonly Star[] = Array.from({ length: 48 }, (_, index) => {
 });
 
 function drawBackdrop(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = COLORS.field;
+  ctx.fillStyle = palette.field;
   ctx.fillRect(0, 0, FIELD.width, FIELD.height);
 
-  ctx.strokeStyle = "rgba(139, 162, 177, 0.045)";
+  ctx.strokeStyle = withAlpha(palette.muted, 0.045);
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = 80; x < FIELD.width; x += 80) {
@@ -97,7 +88,7 @@ function drawBackdrop(ctx: CanvasRenderingContext2D): void {
   }
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(234, 242, 246, 0.16)";
+  ctx.fillStyle = withAlpha(palette.ink, 0.16);
   for (const star of stars) {
     ctx.beginPath();
     ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
@@ -106,14 +97,14 @@ function drawBackdrop(ctx: CanvasRenderingContext2D): void {
 
   ctx.save();
   ctx.setLineDash([8, 12]);
-  ctx.strokeStyle = "rgba(74, 215, 232, 0.24)";
+  ctx.strokeStyle = withAlpha(palette.cyan, 0.24);
   ctx.beginPath();
   ctx.moveTo(0, FIELD.collisionY);
   ctx.lineTo(FIELD.width, FIELD.collisionY);
   ctx.stroke();
   ctx.restore();
 
-  ctx.fillStyle = "rgba(139, 162, 177, 0.5)";
+  ctx.fillStyle = withAlpha(palette.muted, 0.5);
   ctx.font = `10px ${MONO}`;
   ctx.textAlign = "right";
   ctx.textBaseline = "bottom";
@@ -133,27 +124,27 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: GameState["astero
     else ctx.lineTo(vertex.x, vertex.y);
   });
   ctx.closePath();
-  ctx.fillStyle = locked ? "#1b2b34" : "#14212b";
+  ctx.fillStyle = locked ? palette.asteroidLockedFill : palette.asteroidFill;
   ctx.fill();
-  ctx.strokeStyle = locked ? COLORS.amber : "#3a5664";
+  ctx.strokeStyle = locked ? palette.amber : palette.asteroidStroke;
   ctx.lineWidth = locked ? 1.8 : 1.2;
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(139, 162, 177, 0.16)";
+  ctx.strokeStyle = withAlpha(palette.muted, 0.16);
   ctx.lineWidth = 1;
   ctx.beginPath();
-  for (let index = 0; index < vertices.length; index += 3) {
-    const vertex = vertices[index]!;
+  vertices.forEach((vertex, index) => {
+    if (index % 3 !== 0) return;
     ctx.moveTo(0, 0);
     ctx.lineTo(vertex.x, vertex.y);
-  }
+  });
   ctx.stroke();
   ctx.restore();
 
   if (!locked) return;
   const reach = radius + 13;
   const arm = 11;
-  ctx.strokeStyle = COLORS.amber;
+  ctx.strokeStyle = palette.amber;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   for (const sideX of [-1, 1]) {
@@ -166,7 +157,7 @@ function drawAsteroid(ctx: CanvasRenderingContext2D, asteroid: GameState["astero
     }
   }
   ctx.stroke();
-  ctx.fillStyle = COLORS.amber;
+  ctx.fillStyle = palette.amber;
   ctx.font = `10px ${MONO}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
@@ -178,8 +169,9 @@ function drawWord(ctx: CanvasRenderingContext2D, asteroid: GameState["asteroids"
   const width = ctx.measureText(asteroid.word).width;
   const left = asteroid.x - width / 2;
 
-  ctx.fillStyle = "rgba(5, 10, 15, 0.92)";
-  ctx.strokeStyle = asteroid.y > 480 ? "rgba(255, 122, 102, 0.4)" : "rgba(139, 162, 177, 0.18)";
+  ctx.fillStyle = withAlpha(palette.labelBackdrop, 0.92);
+  const border = asteroid.y > 480 ? palette.coral : palette.muted;
+  ctx.strokeStyle = withAlpha(border, asteroid.y > 480 ? 0.4 : 0.18);
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.roundRect(left - 9, asteroid.y - 14, width + 18, 28, 3);
@@ -190,7 +182,7 @@ function drawWord(ctx: CanvasRenderingContext2D, asteroid: GameState["asteroids"
   ctx.textBaseline = "middle";
   let x = left;
   for (const run of labelRuns(asteroid.word, typed)) {
-    ctx.fillStyle = run.typed ? COLORS.amber : COLORS.ink;
+    ctx.fillStyle = run.typed ? palette.amber : palette.ink;
     ctx.fillText(run.text, x, asteroid.y + 0.5);
     x += ctx.measureText(run.text).width;
   }
@@ -202,8 +194,8 @@ function drawShip(ctx: CanvasRenderingContext2D, options: FrameOptions): void {
   const flame = options.reducedMotion ? 8 : 6 + Math.sin(options.time * 14) * 2;
 
   ctx.save();
-  ctx.strokeStyle = COLORS.cyan;
-  ctx.fillStyle = "rgba(74, 215, 232, 0.1)";
+  ctx.strokeStyle = palette.cyan;
+  ctx.fillStyle = withAlpha(palette.cyan, 0.1);
   ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(x, y - 16);
@@ -223,7 +215,7 @@ function drawShip(ctx: CanvasRenderingContext2D, options: FrameOptions): void {
 }
 
 function drawBullets(ctx: CanvasRenderingContext2D, state: GameState): void {
-  ctx.strokeStyle = COLORS.cyan;
+  ctx.strokeStyle = palette.cyan;
   ctx.lineWidth = 2;
   ctx.lineCap = "round";
   for (const bullet of state.bullets) {
@@ -235,7 +227,7 @@ function drawBullets(ctx: CanvasRenderingContext2D, state: GameState): void {
     ctx.moveTo(bullet.x, bullet.y);
     ctx.lineTo(bullet.x - dx * tail, bullet.y - dy * tail);
     ctx.stroke();
-    ctx.fillStyle = COLORS.ink;
+    ctx.fillStyle = palette.ink;
     ctx.beginPath();
     ctx.arc(bullet.x, bullet.y, 1.8, 0, Math.PI * 2);
     ctx.fill();
@@ -244,14 +236,13 @@ function drawBullets(ctx: CanvasRenderingContext2D, state: GameState): void {
 
 function drawParticles(ctx: CanvasRenderingContext2D, state: GameState, reducedMotion: boolean): void {
   const limit = reducedMotion ? Math.min(3, state.particles.length) : state.particles.length;
-  for (let index = 0; index < limit; index += 1) {
-    const particle = state.particles[index]!;
+  state.particles.slice(0, limit).forEach((particle, index) => {
     ctx.globalAlpha = Math.min(1, particle.life / 0.4);
-    ctx.fillStyle = index % 3 === 0 ? COLORS.amber : COLORS.coral;
+    ctx.fillStyle = index % 3 === 0 ? palette.amber : palette.coral;
     ctx.beginPath();
     ctx.arc(particle.x, particle.y, 1.8, 0, Math.PI * 2);
     ctx.fill();
-  }
+  });
   ctx.globalAlpha = 1;
 }
 
@@ -275,12 +266,11 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
 
   function render(state: GameState, options: FrameOptions): void {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = COLORS.ground;
+    ctx.fillStyle = palette.ground;
     ctx.fillRect(0, 0, width, height);
 
-    const topInset = width <= 720 ? 96 : 72;
-    const bottomInset = 36;
-    const availableHeight = Math.max(1, height - topInset - bottomInset);
+    const topInset = width <= layout.narrowWidth ? layout.topInsetNarrow : layout.topInset;
+    const availableHeight = Math.max(1, height - topInset - layout.bottomInset);
     const scale = Math.min(width / FIELD.width, availableHeight / FIELD.height);
     const offsetX = (width - FIELD.width * scale) / 2;
     const offsetY = topInset + (availableHeight - FIELD.height * scale) / 2;
@@ -308,7 +298,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
     ctx.restore();
 
     if (options.errorFlash > 0) {
-      ctx.strokeStyle = `rgba(255, 122, 102, ${Math.min(0.55, options.errorFlash * 3)})`;
+      ctx.strokeStyle = withAlpha(palette.coral, Math.min(0.55, options.errorFlash * 3));
       ctx.lineWidth = 3;
       ctx.strokeRect(1.5, 1.5, width - 3, height - 3);
     }

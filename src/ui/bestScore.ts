@@ -5,6 +5,7 @@ export interface ScoreStore {
 
 const BEST_SCORE_KEY = "ftype.bestScore";
 
+// Storage is optional: unavailable or throwing stores degrade to zero/no-write so play never depends on persistence.
 export function readBestScore(store: ScoreStore | null): number {
   if (store === null) return 0;
   let raw: string | null;

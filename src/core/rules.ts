@@ -60,18 +60,35 @@ const LETTER_POINTS = 10;
 const COMPLETION_BONUS = 50;
 const COMBO_MULTIPLIER_STEP = 0.5;
 
-function isLowercaseLetter(key: string): boolean {
+export function isLowercaseLetter(key: string): boolean {
   return key.length === 1 && key >= "a" && key <= "z";
 }
 
-export function resolveLock(asteroids: readonly Asteroid[], key: string): string | null {
-  let match: Asteroid | undefined;
+export function comboMultiplier(combo: number): number {
+  return 1 + combo * COMBO_MULTIPLIER_STEP;
+}
+
+export function lowestAsteroid<T extends Asteroid>(asteroids: readonly T[]): T | null {
+  let match: T | undefined;
   for (const asteroid of asteroids) {
-    if (asteroid.word.startsWith(key) && (match === undefined || asteroid.y > match.y)) {
+    if (match === undefined || asteroid.y > match.y) {
       match = asteroid;
     }
   }
-  return match?.id ?? null;
+  return match ?? null;
+}
+
+export function resolveLock(asteroids: readonly Asteroid[], key: string): string | null {
+  return lowestAsteroid(asteroids.filter((asteroid) => asteroid.word.startsWith(key)))?.id ?? null;
+}
+
+function rejected(state: TypingState, key: string, asteroidId: string | null): KeyResult {
+  return {
+    state: { ...state, combo: 0, rejected: state.rejected + 1 },
+    bullets: [],
+    destroyed: null,
+    typo: { asteroidId, key },
+  };
 }
 
 export function applyKey(
@@ -86,26 +103,16 @@ export function applyKey(
   const locked = state.lockedId === null ? undefined : asteroids.find((a) => a.id === state.lockedId);
   const target = locked ?? asteroids.find((a) => a.id === resolveLock(asteroids, key));
   if (target === undefined) {
-    return {
-      state: { ...state, combo: 0, rejected: state.rejected + 1 },
-      bullets: [],
-      destroyed: null,
-      typo: { asteroidId: null, key },
-    };
+    return rejected(state, key, null);
   }
 
   const typed = locked === undefined ? 0 : state.typed;
   if (target.word[typed] !== key) {
-    return {
-      state: { ...state, combo: 0, rejected: state.rejected + 1 },
-      bullets: [],
-      destroyed: null,
-      typo: { asteroidId: target.id, key },
-    };
+    return rejected(state, key, target.id);
   }
 
   const completed = typed + 1 === target.word.length;
-  const bonus = completed ? COMPLETION_BONUS * (1 + state.combo * COMBO_MULTIPLIER_STEP) : 0;
+  const bonus = completed ? COMPLETION_BONUS * comboMultiplier(state.combo) : 0;
 
   return {
     state: {

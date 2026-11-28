@@ -6,7 +6,8 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "npm run typecheck && vite build"
+    "build": "npm run typecheck && vite build",
+    "refresh:words": "node scripts/refresh-word-pool.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
